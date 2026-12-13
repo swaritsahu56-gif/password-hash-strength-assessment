@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HashGuard | How Secure is Your Password &amp; Hash?</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" id="brand-home-link">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <rect x="9" y="10" width="6" height="5" rx="1"/>
+            <path d="M10 10V8a2 2 0 1 1 4 0v2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>HashGuard</strong>
+          <small>Password &amp; Hash Security</small>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="password">Password Test</button>
+        <button class="nav-btn" data-tab="single">Hash Auditor</button>
+        <button class="nav-btn" data-tab="batch">Batch Audit</button>
+        <button class="nav-btn" data-tab="lab">KDF Lab</button>
+        <button class="nav-btn" data-tab="reviews">Reviews <span id="nav-review-count" class="nav-pill">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- TAB 1: SIMPLE PASSWORD TEST (DEFAULT HERO EXPERIENCE) -->
+  <section id="tab-password" class="tab-panel active">
+    <div class="hero-banner">
+      <div class="container hero-inner">
+        <h1>How Secure is Your Password?</h1>
+        <p>Instant password strength assessment, hash crack-time comparison, security review, and actionable steps to harden it.</p>
+      </div>
+    </div>
+
+    <main class="container main-wrap">
+      <div class="test-card">
+        <div class="test-card-head">
+          <div>
+            <h2>Take the Password Test</h2>
+            <p class="tip-line"><strong>Tip:</strong> Stronger passwords combine length (14+ chars) with unpredictability.</p>
+          </div>
+          <div class="try-chips">
+            <span class="muted-sm">Try sample:</span>
+            <button type="button" class="chip-btn" data-sample-pw="Swarit@12">Swarit@12</button>
+            <button type="button" class="chip-btn" data-sample-pw="Password1234">Password1234</button>
+            <button type="button" class="chip-btn" data-sample-pw="Cedar!Vortex#942$Lantern">Strong Passphrase</button>
+          </div>
+        </div>
+
+        <div class="test-controls">
+          <div class="algo-select-wrap">
+            <label for="pw-hash-algo">If stored using hash:</label>
+            <select id="pw-hash-algo">
+              <option value="bcrypt">bcrypt (cost=10, standard)</option>
+              <option value="argon2id">Argon2id (OWASP recommended)</option>
+              <option value="pbkdf2_sha256">PBKDF2-HMAC-SHA256</option>
+              <option value="raw_sha256">SHA-256 (fast/unsalted)</option>
+              <option value="raw_md5_or_ntlm">MD5 / NTLM (broken)</option>
+            </select>
+          </div>
+          <label class="show-pw-toggle" for="pw-show-checkbox">
+            <span>Show password</span>
+            <input type="checkbox" id="pw-show-checkbox" checked />
+          </label>
+        </div>
+
+        <div id="pw-meter-box" class="meter-box state-idle">
+          <input
+            type="text"
+            id="pw-input"
+            class="pw-hero-input"
+            value="Swarit@12"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type a password to test..."
+            aria-label="Password to test"
+          />
+          <div id="pw-status-bar" class="meter-status-bar">
+            <span id="pw-strength-label">Analyzing...</span>
+            <span id="pw-score-pill" class="score-pill">- / 100</span>
+          </div>
+        </div>
+
+        <div class="char-summary">
+          <span id="pw-char-count" class="char-count"><strong>0 characters</strong> containing:</span>
+          <div class="class-pills">
+            <span id="cls-lower" class="class-pill">Lower case</span>
+            <span id="cls-upper" class="class-pill">Upper case</span>
+            <span id="cls-digit" class="class-pill">Numbers</span>
+            <span id="cls-symbol" class="class-pill">Symbols</span>
+          </div>
+        </div>
+
+        <div class="crack-time-hero">
+          <span class="crack-caption">Estimated time to crack your password (RTX 4090 GPU):</span>
+          <div id="pw-crack-time" class="crack-big">-</div>
+          <div id="pw-entropy-sub" class="entropy-sub">Effective entropy: - bits</div>
+        </div>
+
+        <div class="hash-compare-strip" id="pw-hash-compare-strip"></div>
+
+        <div class="review-callout">
+          <strong>Review:</strong>
+          <span id="pw-review-text">Start typing above to get an instant cybersecurity review of your password.</span>
+        </div>
+
+        <div class="strengthen-card">
+          <div class="strengthen-head">
+            <h3>What You Can Do to Make Your Password Strong</h3>
+            <span class="pill-soft">Actionable Checklist</span>
+          </div>
+          <ul id="pw-tips-list" class="tips-list"></ul>
+        </div>
+
+        <p class="privacy-note">
+          Your passwords are never stored or logged. Analysis runs purely in memory.
+        </p>
+      </div>
+
+      <!-- Quick Best Practices & Tool Links -->
+      <section class="blue-callout">
+        <div class="blue-callout-inner">
+          <div>
+            <h2>Password Best Practices &amp; Hash Auditing Tools</h2>
+            <p>A strong password still needs strong server-side hashing. Explore our cryptographic hash auditor, batch scanner, and live KDF benchmark lab.</p>
+          </div>
+          <div class="callout-actions">
+            <button type="button" class="btn btn-white" data-jump-tab="single">Open Hash Auditor</button>
+            <button type="button" class="btn btn-outline-white" data-jump-tab="batch">Batch Audit</button>
+            <button type="button" class="btn btn-outline-white" data-jump-tab="lab">KDF Benchmark</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="best-practice-grid">
+        <div class="info-tile">
+          <div class="tile-badge">01</div>
+          <h3>Use 14+ Char Passphrases</h3>
+          <p>Four unrelated words beat short 8-char passwords with substituted symbols like <code>@</code> or <code>12</code>.</p>
+        </div>
+        <div class="info-tile">
+          <div class="tile-badge">02</div>
+          <h3>Never Reuse Passwords</h3>
+          <p>A leak on one weak website exposes every account sharing the same password.</p>
+        </div>
+        <div class="info-tile">
+          <div class="tile-badge">03</div>
+          <h3>Hash With Argon2id</h3>
+          <p>Developers should store passwords using memory-hard <strong>Argon2id</strong>, never raw MD5 or SHA-256.</p>
+        </div>
+        <div class="info-tile">
+          <div class="tile-badge">04</div>
+          <h3>Enable 2FA / MFA</h3>
+          <p>Pair strong credentials with hardware keys or authenticator apps to stop credential stuffing.</p>
+        </div>
+      </div>
+
+      <!-- Embedded Review Preview on Home -->
+      <div class="card review-home-card">
+        <div class="row-between">
+          <div>
+            <h2>User &amp; Evaluator Reviews</h2>
+            <p class="muted">Share feedback on HashGuard or read what testers say.</p>
+          </div>
+          <div class="review-summary-badge">
+            <span class="stars-display" id="home-avg-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+            <strong id="home-avg-rating">5.0 / 5</strong>
+            <span id="home-total-reviews" class="muted-sm">(0 reviews)</span>
+          </div>
+        </div>
+        <div id="home-reviews-preview" class="reviews-grid"></div>
+        <div class="center-row">
+          <button type="button" class="btn btn-primary" data-jump-tab="reviews">Write a Review</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- TAB 2: SINGLE HASH AUDITOR -->
+  <section id="tab-single" class="tab-panel">
+    <div class="subpage-banner">
+      <div class="container">
+        <h1>Single Hash Cryptographic Auditor</h1>
+        <p>Identify hash formats, extract KDF parameters, check OWASP &amp; NIST SP 800-63B compliance, and inspect GPU crack resistance.</p>
+      </div>
+    </div>
+    <div class="container main-wrap stack-lg">
+      <div class="card">
+        <form id="single-audit-form" class="stack-md">
+          <div class="form-group">
+            <label for="single-hash-input">Password Hash String</label>
+            <textarea id="single-hash-input" rows="2" placeholder="Paste any hash ($argon2id$..., $2b$12$..., pbkdf2_sha256$600000$..., $6$..., 64-hex SHA-256, 32-hex MD5/NTLM)" required></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="single-label-input">Account / Label (Optional)</label>
+              <input type="text" id="single-label-input" placeholder="e.g. admin_portal_hash" />
+            </div>
+            <div class="form-group">
+              <label for="single-salt-input">External Salt (Optional, for raw hex digests)</label>
+              <input type="text" id="single-salt-input" placeholder="Leave blank if salt is embedded" />
+            </div>
+          </div>
+          <div class="chip-bar">
+            <span class="muted-sm">Quick Samples:</span>
+            <div id="single-sample-chips" class="chips"></div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Analyze Hash Strength</button>
+            <button type="button" id="single-clear-btn" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="single-result-container" class="stack-lg hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Strength Score</span>
+            <div class="kpi-value-row">
+              <span id="single-score" class="kpi-value">-</span>
+              <span id="single-grade" class="grade-badge">-</span>
+            </div>
+            <div class="progress-track"><div id="single-score-bar" class="progress-fill"></div></div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Risk Severity</span>
+            <div class="kpi-value-row"><span id="single-severity" class="badge">-</span></div>
+            <p id="single-compliance" class="muted-sm">-</p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Standards Alignment</span>
+            <div id="single-standards-flags" class="flag-stack"></div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Properties</span>
+            <div id="single-prop-flags" class="flag-stack"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Cryptographic Anatomy</h3>
+            <dl id="single-anatomy-list" class="kv-list"></dl>
+            <div id="single-notes-box" class="note-list"></div>
+          </div>
+          <div class="card">
+            <h3>Findings &amp; Remediation</h3>
+            <div id="single-findings-list" class="stack-sm"></div>
+            <div class="remediation-box">
+              <h4>Recommended Migration Plan</h4>
+              <ul id="single-remediation-list"></ul>
+              <p class="muted-sm">Target standard: <code id="single-target-code"></code></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Hardware Crack-Resistance Model</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hardware Profile</th>
+                  <th>Effective Speed</th>
+                  <th>8-Char Lowercase (26<sup>8</sup>)</th>
+                  <th>8-Char Mixed (94<sup>8</sup>)</th>
+                  <th>12-Char Mixed (94<sup>12</sup>)</th>
+                </tr>
+              </thead>
+              <tbody id="single-crack-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BATCH AUDIT -->
+  <section id="tab-batch" class="tab-panel">
+    <div class="subpage-banner">
+      <div class="container">
+        <h1>Batch Credential Store Auditor</h1>
+        <p>Audit multi-line hash exports, <code>username:hash</code> shadow files, or CSV lists for weak KDFs, duplicate hashes, and salt reuse.</p>
+      </div>
+    </div>
+    <div class="container main-wrap stack-lg">
+      <div class="card stack-md">
+        <div class="chip-bar">
+          <span class="muted-sm">Load Synthetic Audit Preset:</span>
+          <div id="batch-preset-buttons" class="chips"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="batch-name-input">Dataset Name</label>
+            <input type="text" id="batch-name-input" value="Enterprise Auth Sample" />
+          </div>
+          <div class="form-group">
+            <label for="batch-file-input">Upload Hash File (.txt / .csv, max 2 MB)</label>
+            <input type="file" id="batch-file-input" accept=".txt,.csv,.hash,.log" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="batch-content-input">Hash Dataset</label>
+          <textarea id="batch-content-input" rows="6" placeholder="user_01:$argon2id$v=19$m=65536,t=3,p=1$..."></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="batch-run-btn" class="btn btn-primary">Run Batch Security Audit</button>
+          <button type="button" id="batch-clear-btn" class="btn btn-ghost">Clear</button>
+        </div>
+      </div>
+
+      <div id="batch-result-container" class="stack-lg hidden">
+        <div class="summary-banner">
+          <p id="batch-exec-summary"></p>
+          <div class="export-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-export="html">Export HTML</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-export="markdown">Export Markdown</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-export="json">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Posture Score</span>
+            <div class="kpi-value-row">
+              <span id="batch-score" class="kpi-value">-</span>
+              <span id="batch-grade" class="grade-badge">-</span>
+            </div>
+            <div class="progress-track"><div id="batch-score-bar" class="progress-fill"></div></div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">OWASP Compliance</span>
+            <div class="kpi-value-row"><span id="batch-compliance-rate" class="kpi-value">-</span></div>
+            <p id="batch-compliance-sub" class="muted-sm">-</p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Memory-Hard KDFs</span>
+            <div class="kpi-value-row"><span id="batch-memhard" class="kpi-value">-</span></div>
+            <p id="batch-salted-sub" class="muted-sm">-</p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Hash / Salt Collisions</span>
+            <div class="kpi-value-row"><span id="batch-collisions" class="kpi-value">-</span></div>
+            <p class="muted-sm">Duplicate hashes / reused salts</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Algorithm Distribution</h3>
+            <div id="batch-algo-bars" class="bar-chart"></div>
+          </div>
+          <div class="card">
+            <h3>Severity Breakdown</h3>
+            <div id="batch-sev-bars" class="bar-chart"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cross-Entry Posture Findings</h3>
+          <div id="batch-cross-findings" class="stack-sm"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h3>Entry-Level Audit Results</h3>
+            <div class="filter-bar">
+              <input type="text" id="batch-filter-text" placeholder="Filter identifier or algorithm..." />
+              <select id="batch-filter-sev">
+                <option value="all">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="pass">Pass</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Identifier</th>
+                  <th>Algorithm</th>
+                  <th>Salted</th>
+                  <th>Score</th>
+                  <th>Severity</th>
+                  <th>RTX 4090 (8-Char Mixed)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="batch-entries-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LIVE KDF LAB -->
+  <section id="tab-lab" class="tab-panel">
+    <div class="subpage-banner">
+      <div class="container">
+        <h1>Live KDF Generation &amp; Latency Benchmark Lab</h1>
+        <p>See in real time why fast hashes like MD5/SHA-256 are unsafe compared to slow, memory-hard KDFs like Argon2id.</p>
+      </div>
+    </div>
+    <div class="container main-wrap stack-lg">
+      <div class="card">
+        <form id="kdf-bench-form" class="bench-form">
+          <div class="form-group flex-1">
+            <label for="bench-pw-input">Sample Password Input</label>
+            <input type="text" id="bench-pw-input" value="CyberAudit#2026!" required />
+          </div>
+          <button type="submit" id="bench-run-btn" class="btn btn-primary">Run Live KDF Benchmark</button>
+        </form>
+
+        <div id="bench-result-box" class="stack-md hidden">
+          <div id="bench-bars" class="bar-chart"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Latency</th>
+                  <th>Single-Core Rate</th>
+                  <th>Score</th>
+                  <th>Generated Hash Preview</th>
+                </tr>
+              </thead>
+              <tbody id="bench-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: REVIEWS -->
+  <section id="tab-reviews" class="tab-panel">
+    <div class="subpage-banner">
+      <div class="container">
+        <h1>Project &amp; Security Reviews</h1>
+        <p>Submit your rating and feedback on the Password-Hash Strength Assessment workbench.</p>
+      </div>
+    </div>
+    <div class="container main-wrap">
+      <div class="grid-review-layout">
+        <div class="card">
+          <h2>Leave a Review</h2>
+          <form id="review-form" class="stack-md">
+            <div class="form-group">
+              <label for="rev-name">Your Name</label>
+              <input type="text" id="rev-name" placeholder="e.g. Swarit Sahu" minlength="2" maxlength="60" required />
+            </div>
+            <div class="form-group">
+              <label for="rev-role">Role / Organization</label>
+              <input type="text" id="rev-role" placeholder="e.g. HCLTech Reviewer" maxlength="80" />
+            </div>
+            <div class="form-group">
+              <label for="rev-feature">Feature Tested</label>
+              <select id="rev-feature">
+                <option value="Password Strength Test">Password Strength Test</option>
+                <option value="Single Hash Auditor">Single Hash Auditor</option>
+                <option value="Batch Database Auditor">Batch Database Auditor</option>
+                <option value="KDF Benchmark Lab">KDF Benchmark Lab</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Rating</label>
+              <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Rating out of 5">
+                <button type="button" class="star-btn active" data-val="1" aria-label="1 star">&#9733;</button>
+                <button type="button" class="star-btn active" data-val="2" aria-label="2 stars">&#9733;</button>
+                <button type="button" class="star-btn active" data-val="3" aria-label="3 stars">&#9733;</button>
+                <button type="button" class="star-btn active" data-val="4" aria-label="4 stars">&#9733;</button>
+                <button type="button" class="star-btn active" data-val="5" aria-label="5 stars">&#9733;</button>
+                <span id="star-picker-text" class="muted-sm">5 / 5</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="rev-comment">Review Comment</label>
+              <textarea id="rev-comment" rows="4" minlength="5" maxlength="600" placeholder="Share what worked well or suggestions to improve..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </form>
+        </div>
+
+        <div class="card stack-md">
+          <div class="row-between">
+            <div>
+              <h2>Submitted Reviews</h2>
+              <p class="muted">Verified feedback stored locally for demo evaluation.</p>
+            </div>
+            <div class="review-summary-badge">
+              <span class="stars-display" id="tab-avg-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              <strong id="tab-avg-rating">5.0 / 5</strong>
+              <span id="tab-total-reviews" class="muted-sm">(0)</span>
+            </div>
+          </div>
+          <div id="all-reviews-list" class="stack-sm"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>HashGuard &middot; Password-Hash Strength Assessment (HCLTech Cybersecurity Project)</span>
+      <a href="/docs" target="_blank" rel="noopener noreferrer">OpenAPI Swagger Docs</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

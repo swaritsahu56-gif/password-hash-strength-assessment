@@ -1,0 +1,8 @@
+# Synthetic Sample Credential Hash Export for HashGuard Upload Testing
+# Format: identifier:hash
+svc_legacy_cron:5d41402abc4b2a76b9719d911017c592
+user_demo_01:5d41402abc4b2a76b9719d911017c592
+api_gateway_02:5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
+app_portal_03:$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW
+vault_admin_04:$argon2id$v=19$m=65536,t=3,p=1$c29tZXNhbHQxMjM0NTY3OA$qY7J0kG+7F4M4h2xT9v8K3L1pQ6R5sU2wX9yZ0aB1cD
+fips_service_05:pbkdf2_sha256$600000$rAndOmSaLt123456$vL4mH8qW9xZ2kP7rT5nB3cF6jY1dQ8sA0eG4hJ7kL9mN=
